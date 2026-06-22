@@ -1,0 +1,37 @@
+# robots.txt - https://md2wx.baimuxym.cn
+# Allow all crawlers
+
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://md2wx.baimuxym.cn/sitemap.xml
+
+# Crawl-delay for polite bots (optional)
+# Crawl-delay: 1
+
+# Specific bot rules
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Baiduspider
+Allow: /
+
+User-agent: YandexBot
+Allow: /
+
+User-agent: Sogou
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# Disallow admin/private paths (if any exist in future)
+Disallow: /admin/
+Disallow: /api/
