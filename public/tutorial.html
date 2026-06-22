@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown 转微信公众号 - 使用教程</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/toolbar.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <style>
+        /* ========== Reset & Base ========== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            line-height: 1.75;
+            color: #333;
+            background: #f5f5f5;
+        }
+        .main a { color: #1a73e8; text-decoration: none; transition: color 0.2s; }
+        .main a:hover { color: #d93025; text-decoration: underline; }
+        img { max-width: 100%; height: auto; }
+
+        /* ========== Toolbar (shared via /toolbar.css) ========== */
+        .toolbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        /* ========== Sidebar TOC ========== */
+        .sidebar {
+            position: fixed;
+            top: 48px;
+            left: 0;
+            width: 260px;
+            height: calc(100vh - 48px);
+            background: #fff;
+            border-right: 1px solid #e8e8e8;
+            overflow-y: auto;
+            z-index: 900;
+            padding: 24px 0;
+            transition: transform 0.3s ease;
+        }
+        .sidebar-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 20px 12px;
+        }
+        .toc-list { list-style: none; }
+        .toc-item a {
+            display: block;
+            padding: 8px 20px 8px 28px;
+            font-size: 14px;
+            color: #666;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            line-height: 1.5;
+        }
+        .toc-item a:hover {
+            background: #f8f8f8;
+            color: #333;
+            text-decoration: none;
+        }
+        .toc-item a.active {
+            color: #1a73e8;
+            border-left-color: #1a73e8;
+            background: #f0f7ff;
+            font-weight: 500;
+        }
+        .toc-item.sub a { padding-left: 44px; font-size: 13px; color: #999; }
+        .toc-item.sub a.active { color: #1a73e8; }
+
+        /* Mobile toggle button */
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #1a73e8;
+            color: #fff;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 1100;
+            transition: transform 0.2s;
+        }
+        .sidebar-toggle:hover { transform: scale(1.1); }
+
+        /* ========== Main Content ========== */
+        .main {
+            --sidebar-w: 260px;
+            --content-max: 900px;
+            margin: 72px auto 60px;
+            margin-left: calc(var(--sidebar-w) + max(0px, (100% - var(--sidebar-w) - var(--content-max)) / 2));
+            padding: 0 40px;
+            max-width: var(--content-max);
+        }
+
+        /* ========== Section Styles ========== */
+        .section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        .section h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section h2 .icon { font-size: 24px; }
+        .section h3 {
+            font-size: 17px;
+            font-weight: 600;
+            color: #333;
+            margin: 24px 0 12px;
+        }
+        .section p {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 12px;
+        }
+
+        /* ========== Code Block (source) ========== */
+        .code-block {
+            margin: 16px 0;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #e8e8e8;
+        }
+        .code-header {
+            background: #2d2d2d;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .code-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .code-dot.red { background: #ff5f56; }
+        .code-dot.yellow { background: #ffbd2e; }
+        .code-dot.green { background: #27c93f; }
+        .code-lang {
+            margin-left: auto;
+            font-size: 12px;
+            color: #999;
+            font-family: 'SF Mono', Monaco, Menlo, monospace;
+        }
+        .code-block pre {
+            background: #1e1f1a;
+            padding: 16px;
+            overflow-x: auto;
+            margin: 0;
+        }
+        .code-block code {
+            font-family: 'SF Mono', Monaco, Menlo, Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #f8f8f2;
+        }
+        .code-block .comment { color: #75715e; }
+        .code-block .keyword { color: #66d9ef; }
+        .code-block .string { color: #e6db74; }
+        .code-block .bold { color: #ae81ff; }
+        .code-block .italic { color: #a6e22e; }
+        .code-block .heading { color: #f92672; font-weight: bold; }
+
+        /* ========== Preview Block ========== */
+        .preview-block {
+            margin: 16px 0;
+            border: 1px solid #e8e8e8;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .preview-label {
+            background: #f8f8f8;
+            padding: 8px 16px;
+            font-size: 12px;
+            color: #999;
+            font-weight: 600;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        .preview-content {
+            padding: 24px;
+            font-size: 15px;
+            line-height: 1.8;
+            color: #333;
+        }
+        .preview-content h1 { font-size: 22px; font-weight: 700; margin: 16px 0 12px; color: #1a1a1a; }
+        .preview-content h2 { font-size: 19px; font-weight: 700; margin: 20px 0 10px; color: #1a1a1a; }
+        .preview-content h3 { font-size: 17px; font-weight: 600; margin: 16px 0 8px; color: #333; }
+        .preview-content h4 { font-size: 16px; font-weight: 600; margin: 14px 0 8px; color: #333; }
+        .preview-content h5 { font-size: 15px; font-weight: 600; margin: 12px 0 6px; color: #333; }
+        .preview-content h6 { font-size: 14px; font-weight: 600; margin: 10px 0 6px; color: #666; }
+        .preview-content blockquote {
+            margin: 16px 0;
+            padding: 12px 16px;
+            background: #f9f9f9;
+            border-left: 4px solid #333;
+            color: #666;
+            font-size: 14px;
+        }
+        .preview-content hr { border: none; border-top: 1px solid #e8e8e8; margin: 20px 0; }
+        .preview-content table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+        .preview-content th { background: #333; color: #fff; padding: 10px 14px; text-align: left; font-weight: 600; }
+        .preview-content td { padding: 10px 14px; border-bottom: 1px solid #eee; }
+        .preview-content tr:hover td { background: #fafafa; }
+        .preview-content ul, .preview-content ol { padding-left: 24px; margin: 12px 0; }
+        .preview-content li { margin: 6px 0; }
+        .preview-content img { max-width: 100%; border-radius: 8px; margin: 12px 0; }
+        .preview-content code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'SF Mono', Monaco, Menlo, monospace;
+            font-size: 13px;
+            color: #d63384;
+        }
+        .preview-content pre {
+            background: #1e1f1a;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+        .preview-content pre code { background: none; color: #f8f8f2; padding: 0; font-size: 13px; line-height: 1.5; }
+        .preview-content a { color: #1a73e8; text-decoration: none; border-bottom: 1px solid transparent; }
+        .preview-content a:hover { border-bottom-color: #1a73e8; }
+        .preview-content del { color: #999; }
+        .preview-content .katex-display { margin: 16px 0; text-align: center; }
+
+        /* ========== Task List ========== */
+        .task-list { list-style: none; padding-left: 0; }
+        .task-list li { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; }
+        .task-list input[type="checkbox"] { margin-top: 5px; accent-color: #1a73e8; }
+
+        /* ========== Info Box ========== */
+        .info-box {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+        .info-box.tip { background: #e8f5e9; border-left: 4px solid #4caf50; color: #2e7d32; }
+        .info-box.warning { background: #fff3e0; border-left: 4px solid #ff9800; color: #e65100; }
+        .info-box.info { background: #e3f2fd; border-left: 4px solid #2196f3; color: #1565c0; }
+
+        /* ========== Hero Section ========== */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 48px 32px;
+            margin-bottom: 24px;
+            color: #fff;
+            text-align: center;
+        }
+        .hero h1 { font-size: 32px; font-weight: 800; margin-bottom: 12px; }
+        .hero p { font-size: 16px; opacity: 0.9; max-width: 500px; margin: 0 auto 20px; }
+        .hero-btn {
+            display: inline-block;
+            padding: 12px 32px;
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.2s;
+        }
+        .hero-btn:hover { background: rgba(255,255,255,0.3); text-decoration: none; color: #fff; }
+
+        /* ========== Mermaid Link ========== */
+        .mermaid-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: #fff;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin: 8px 4px;
+        }
+        .mermaid-link:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); text-decoration: none; color: #fff; }
+
+        /* ========== Responsive ========== */
+        @media (max-width: 1024px) {
+            .main { margin: 64px auto 60px; padding: 0 20px; }
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); box-shadow: 4px 0 20px rgba(0,0,0,0.1); }
+            .sidebar-toggle { display: flex; align-items: center; justify-content: center; }
+        }
+        @media (max-width: 640px) {
+            .logo-text { display: none; }
+            .hero { padding: 32px 20px; }
+            .hero h1 { font-size: 24px; }
+            .section { padding: 20px; }
+            .main { padding: 72px 16px 80px; }
+        }
+
+        /* ========== Scrollbar ========== */
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-thumb { background: #ddd; border-radius: 4px; }
+        .code-block pre::-webkit-scrollbar { height: 6px; }
+        .code-block pre::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<!-- ====== Toolbar ====== -->
+<div class="toolbar">
+    <div class="toolbar-left">
+        <a href="/" class="logo">
+            <span class="logo-icon" aria-hidden="true">
+                <img src="/favicon.svg" alt="" width="32" height="32" />
+            </span>
+            <span class="logo-text">md2wx - Markdown转公众号</span>
+        </a>
+        <a href="/tutorial.html" class="nav-link active">教程</a>
+        <a href="/intro.html" class="nav-link">关于</a>
+        <a href="/privacy.html" class="nav-link">隐私</a>
+    </div>
+</div>
+
+<!-- ====== Sidebar TOC ====== -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-title">目录导航</div>
+    <ul class="toc-list">
+        <li class="toc-item"><a href="#intro">1. 📖 简介</a></li>
+        <li class="toc-item"><a href="#headings">2. 🔤 标题语法</a></li>
+        <li class="toc-item"><a href="#text-format">3. ✏️ 文本格式</a></li>
+        <li class="toc-item sub"><a href="#bold">3.1 粗体</a></li>
+        <li class="toc-item sub"><a href="#italic">3.2 斜体</a></li>
+        <li class="toc-item sub"><a href="#strikethrough">3.3 删除线</a></li>
+        <li class="toc-item sub"><a href="#inline-code">3.4 行内代码</a></li>
+        <li class="toc-item"><a href="#links-images">4. 🔗 链接与图片</a></li>
+        <li class="toc-item sub"><a href="#links">4.1 链接</a></li>
+        <li class="toc-item sub"><a href="#images">4.2 图片</a></li>
+        <li class="toc-item"><a href="#lists">5. 📋 列表</a></li>
+        <li class="toc-item sub"><a href="#unordered">5.1 无序列表</a></li>
+        <li class="toc-item sub"><a href="#ordered">5.2 有序列表</a></li>
+        <li class="toc-item"><a href="#code-blocks">6. 💻 代码块</a></li>
+        <li class="toc-item"><a href="#tables">7. 📊 表格</a></li>
+        <li class="toc-item"><a href="#blockquotes">8. 💬 引用</a></li>
+        <li class="toc-item"><a href="#hr">9. ➖ 分割线</a></li>
+        <li class="toc-item"><a href="#task-lists">10. ☑️ 任务列表</a></li>
+        <li class="toc-item"><a href="#mermaid">11. 📈 Mermaid 图表</a></li>
+        <li class="toc-item"><a href="#katex">12. 🧮 KaTeX 数学公式</a></li>
+    </ul>
+</aside>
+
+<!-- ====== Mobile Toggle ====== -->
+<button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">☰</button>
+
+<!-- ====== Main Content ====== -->
+<main class="main">
+
+    <!-- Hero -->
+    <div class="hero">
+        <h1>Markdown 转微信公众号</h1>
+        <p>支持丰富的 Markdown 语法，一键生成排版精美的微信公众号文章</p>
+        <a href="#intro" class="hero-btn">开始学习 →</a>
+    </div>
+
+    <!-- 简介 -->
+    <div class="section" id="intro">
+        <h2><span class="icon">📖</span> 1. 简介</h2>
+        <p>👋 欢迎使用 <strong>md2wx</strong>，一个免费的在线 Markdown 转微信公众号排版工具。</p>
+        <p>👉 项目地址：<a href="https://md2wx.baimuxym.cn/" target="_blank">https://md2wx.baimuxym.cn/</a></p>
+        <p>md2wx 支持以下功能：</p>
+        <ul style="margin:12px 0;padding-left:24px;">
+            <li>✅ 所有标准 Markdown 语法</li>
+            <li>🎨 多种主题配色可选</li>
+            <li>📋 一键复制到公众号</li>
+            <li>📈 Mermaid 流程图 / 时序图</li>
+            <li>🧮 KaTeX 数学公式渲染</li>
+            <li>💻 代码语法高亮</li>
+        </ul>
+        <div class="info-box tip">
+            💡 <strong>提示：</strong>本页面左侧是目录导航，点击对应章节可快速跳转。移动端可点击右下角按钮展开/收起目录。
+        </div>
+    </div>
+
+    <!-- ====== 标题语法 ====== -->
+    <div class="section" id="headings">
+        <h2><span class="icon">🔤</span> 2. 标题语法</h2>
+        <p>使用 <code>#</code> 号创建标题，<code>#</code> 的数量决定标题级别（h1 ~ h6）。</p>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span>
+                <span class="code-dot yellow"></span>
+                <span class="code-dot green"></span>
+                <span class="code-lang">Markdown</span>
+            </div>
+            <pre><code><span class="heading"># 一级标题 (h1)</span>
+<span class="heading">## 二级标题 (h2)</span>
+<span class="heading">### 三级标题 (h3)</span>
+<span class="heading">#### 四级标题 (h4)</span>
+<span class="heading">##### 五级标题 (h5)</span>
+<span class="heading">###### 六级标题 (h6)</span></code></pre>
+        </div>
+
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content">
+                <h1>一级标题 (h1)</h1>
+                <h2>二级标题 (h2)</h2>
+                <h3>三级标题 (h3)</h3>
+                <h4>四级标题 (h4)</h4>
+                <h5>五级标题 (h5)</h5>
+                <h6>六级标题 (h6)</h6>
+            </div>
+        </div>
+
+        <div class="info-box tip">
+            💡 <strong>提示：</strong>微信公众号支持 h1 ~ h3，h4 ~ h6 会以较小字号显示。建议正文使用 h2 和 h3。
+        </div>
+    </div>
+
+    <!-- ====== 文本格式 ====== -->
+    <div class="section" id="text-format">
+        <h2><span class="icon">✏️</span> 3. 文本格式</h2>
+
+        <!-- 粗体 -->
+        <h3 id="bold">粗体</h3>
+        <p>使用双星号 <code>**文本**</code> 包裹文字来加粗。</p>
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">Markdown</span>
+            </div>
+            <pre><code>这是<span class="bold">**粗体文字**</span></code></pre>
+        </div>
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content"><p style="margin:0;">这是<strong>粗体文字</strong></p></div>
+        </div>
+
+        <!-- 斜体 -->
+        <h3 id="italic">斜体</h3>
+        <p>使用单星号 <code>*文本*</code> 包裹文字来设置斜体。</p>
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">Markdown</span>
+            </div>
+            <pre><code>这是<span class="italic">*斜体文字*</span></code></pre>
+        </div>
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content"><p style="margin:0;">这是<em>斜体文字</em></p></div>
+        </div>
+
+        <!-- 删除线 -->
+        <h3 id="strikethrough">删除线</h3>
+        <p>使用双波浪号 <code>~~文本~~</code> 包裹文字来设置删除线。</p>
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">Markdown</span>
+            </div>
+            <pre><code>这是<span class="string">~~删除线文字~~</span></code></pre>
+        </div>
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content"><p style="margin:0;">这是<del>删除线文字</del></p></div>
+        </div>
+
+        <!-- 行内代码 -->
+        <h3 id="inline-code">行内代码</h3>
+        <p>使用反引号 <code>`代码`</code> 包裹行内代码。</p>
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">Markdown</span>
+            </div>
+            <pre><code>使用 <span class="keyword">`console.log()`</span> 输出日志</code></pre>
+        </div>
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content"><p style="margin:0;">使用 <code>console.log()</code> 输出日志</p></div>
+        </div>
+
+        <div class="info-box info">
+            🔹 <strong>组合使用：</strong>粗体和斜体可以组合，如 <code>***粗斜体***</code> 会显示为 <strong><em>粗斜体</em></strong>。
+        </div>
+    </div>
+
+    <!-- ====== 链接与图片 ====== -->
+    <div class="section" id="links-images">
+        <h2><span class="icon">🔗</span> 4. 链接与图片</h2>
+
+        <!-- 链接 -->
+        <h3 id="links">链接</h3>
+        <p>使用 <code>[文字](URL)</code> 创建超链接。</p>
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">Markdown</span>
+            </div>
+            <pre><code>[md2wx 首页](https://md2wx.baimuxym.cn/)
+[Java 学习笔记](https://learnjava.baimuxym.cn/)</code></pre>
+        </div>
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content">
+                <p style="margin:0;">
+                    <a href="https://rainyudianxx.baimuxym.cn/" target="_blank">md2wx 首页</a>
+                </p>
+                <p style="margin:4px 0 0;">
+                    <a href="https://learnjava.baimuxym.cn/" target="_blank">Java 学习笔记</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- 图片 -->
+        <h3 id="images">图片</h3>
+        <p>使用 <code>![alt文字](图片URL)</code> 插入图片。</p>
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">Markdown</span>
+            </div>
+            <pre><code>![公众号](https://rainyudianxx.baimuxym.cn/HelloCoder/home/wuli_HelloCoder.png)</code></pre>
+        </div>
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content" style="text-align:center;">
+                <img src="https://rainyudianxx.baimuxym.cn/HelloCoder/home/wuli_HelloCoder.png" alt="公众号" style="max-width:400px;border-radius:8px;">
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 列表 ====== -->
+    <div class="section" id="lists">
+        <h2><span class="icon">📋</span> 5. 列表</h2>
+
+        <!-- 无序列表 -->
+        <h3 id="unordered">无序列表</h3>
+        <p>使用 <code>-</code>、<code>*</code> 或 <code>+</code> 加空格创建无序列表。</p>
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">Markdown</span>
+            </div>
+            <pre><code>- 苹果
+- 香蕉
+- 橘子</code></pre>
+        </div>
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content">
+                <ul>
+                    <li>苹果</li>
+                    <li>香蕉</li>
+                    <li>橘子</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 有序列表 -->
+        <h3 id="ordered">有序列表</h3>
+        <p>使用数字加 <code>.</code> 加空格创建有序列表。</p>
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">Markdown</span>
+            </div>
+            <pre><code>1. 第一步：打开编辑器
+2. 第二步：编写 Markdown
+3. 第三步：点击转换
+4. 第四步：复制到公众号</code></pre>
+        </div>
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content">
+                <ol>
+                    <li>第一步：打开编辑器</li>
+                    <li>第二步：编写 Markdown</li>
+                    <li>第三步：点击转换</li>
+                    <li>第四步：复制到公众号</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 代码块 ====== -->
+    <div class="section" id="code-blocks">
+        <h2><span class="icon">💻</span> 6. 代码块</h2>
+        <p>使用三个反引号 <code>```</code> 包裹代码块，可在反引号后指定语言实现语法高亮。</p>
+
+        <h3>JavaScript 示例</h3>
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">Markdown</span>
+            </div>
+            <pre><code><span class="heading">```javascript</span>
+<span class="keyword">function</span> greet(name) {
+    <span class="keyword">console</span>.log(<span class="string">`Hello, ${name}!`</span>);
+}
+
+greet(<span class="string">'World'</span>);
+<span class="heading">```</span></code></pre>
+        </div>
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content">
+                <div style="margin:0;border-radius:8px;overflow:hidden;">
+                    <div style="background:#1e1f1a;padding:8px 12px;display:flex;align-items:center;gap:6px;">
+                        <span style="width:10px;height:10px;border-radius:50%;background:#ff5f56;"></span>
+                        <span style="width:10px;height:10px;border-radius:50%;background:#ffbd2e;"></span>
+                        <span style="width:10px;height:10px;border-radius:50%;background:#27c93f;"></span>
+                        <span style="margin-left:auto;font-size:12px;color:#999;font-family:monospace;">javascript</span>
+                    </div>
+                    <pre style="background:#1e1f1a;color:#f8f8f2;padding:16px;margin:0;border-radius:0 0 8px 8px;font-size:13px;line-height:1.5;"><code><span style="color:#66d9ef;">function</span> greet(name) {
+    <span style="color:#a6e22e;">console</span>.log(<span style="color:#e6db74;">`Hello, ${name}!`</span>);
+}
+
+greet(<span style="color:#e6db74;">'World'</span>);</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <h3>Python 示例</h3>
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">Markdown</span>
+            </div>
+            <pre><code><span class="heading">```python</span>
+<span class="keyword">def</span> <span class="bold">hello</span>():
+    <span style="color:#66d9ef;">print</span>(<span class="string">"Hello, WeChat!"</span>)
+
+hello()
+<span class="heading">```</span></code></pre>
+        </div>
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content">
+                <div style="margin:0;border-radius:8px;overflow:hidden;">
+                    <div style="background:#1e1f1a;padding:8px 12px;display:flex;align-items:center;gap:6px;">
+                        <span style="width:10px;height:10px;border-radius:50%;background:#ff5f56;"></span>
+                        <span style="width:10px;height:10px;border-radius:50%;background:#ffbd2e;"></span>
+                        <span style="width:10px;height:10px;border-radius:50%;background:#27c93f;"></span>
+                        <span style="margin-left:auto;font-size:12px;color:#999;font-family:monospace;">python</span>
+                    </div>
+                    <pre style="background:#1e1f1a;color:#f8f8f2;padding:16px;margin:0;border-radius:0 0 8px 8px;font-size:13px;line-height:1.5;"><code><span style="color:#f92672;">def</span> <span style="color:#a6e22e;">hello</span>():
+    <span style="color:#66d9ef;">print</span>(<span style="color:#e6db74;">"Hello, WeChat!"</span>)
+
+hello()</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box tip">
+            💡 <strong>支持语言：</strong>JavaScript, Python, Java, Go, Rust, C/C++, SQL, HTML, CSS, Bash 等数十种语言的语法高亮。
+        </div>
+    </div>
+
+    <!-- ====== 表格 ====== -->
+    <div class="section" id="tables">
+        <h2><span class="icon">📊</span> 7. 表格</h2>
+        <p>使用 <code>|</code> 分隔列，<code>-</code> 创建表头分隔线。</p>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">Markdown</span>
+            </div>
+            <pre><code>| 语法 | 功能 | 支持 |
+|------|------|------|
+| `#`  | 标题 | ✅ |
+| `**` | 粗体 | ✅ |
+| `*`  | 斜体 | ✅ |
+| `-`  | 列表 | ✅ |
+| `>`  | 引用 | ✅ |</code></pre>
+        </div>
+
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content">
+                <table>
+                    <thead>
+                        <tr><th>语法</th><th>功能</th><th>支持</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>#</code></td><td>标题</td><td>✅</td></tr>
+                        <tr><td><code>**</code></td><td>粗体</td><td>✅</td></tr>
+                        <tr><td><code>*</code></td><td>斜体</td><td>✅</td></tr>
+                        <tr><td><code>-</code></td><td>列表</td><td>✅</td></tr>
+                        <tr><td><code>></code></td><td>引用</td><td>✅</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 引用 ====== -->
+    <div class="section" id="blockquotes">
+        <h2><span class="icon">💬</span> 8. 引用</h2>
+        <p>使用 <code>&gt;</code> 加空格创建引用块，支持多行嵌套。</p>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">Markdown</span>
+            </div>
+            <pre><code><span class="keyword">&gt;</span> 📝 这是一段引用内容。
+<span class="keyword">&gt;</span> 可以用来强调重要观点。
+<span class="keyword">&gt;</span>
+<span class="keyword">&gt;</span> <span class="keyword">&gt;</span> 嵌套引用：这是第二层引用。</code></pre>
+        </div>
+
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content">
+                <blockquote style="margin:0;padding:12px 16px;background:#f9f9f9;border-left:4px solid #333;color:#666;font-size:14px;">
+                    <p style="margin:8px 0;">📝 这是一段引用内容。</p>
+                    <p style="margin:8px 0;">可以用来强调重要观点。</p>
+                    <blockquote style="margin:8px 0 0;padding:10px 16px;background:#f0f0f0;border-left:4px solid #999;font-size:14px;">
+                        <p style="margin:0;">嵌套引用：这是第二层引用。</p>
+                    </blockquote>
+                </blockquote>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 分割线 ====== -->
+    <div class="section" id="hr">
+        <h2><span class="icon">➖</span> 9. 分割线</h2>
+        <p>使用三个或更多 <code>-</code>、<code>*</code> 或 <code>_</code> 创建水平分割线。</p>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">Markdown</span>
+            </div>
+            <pre><code>上面的内容
+
+---
+
+下面的内容</code></pre>
+        </div>
+
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content">
+                <p>上面的内容</p>
+                <hr style="border:none;border-top:1px solid #e8e8e8;margin:20px 0;">
+                <p>下面的内容</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 任务列表 ====== -->
+    <div class="section" id="task-lists">
+        <h2><span class="icon">☑️</span> 10. 任务列表</h2>
+        <p>使用 <code>- [ ]</code> 和 <code>- [x]</code> 创建可勾选的任务列表。</p>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">Markdown</span>
+            </div>
+            <pre><code>- [x] 学习 Markdown 基础语法
+- [x] 掌握粗体和斜体
+- [ ] 学习代码块
+- [ ] 完成第一个公众号文章</code></pre>
+        </div>
+
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content">
+                <ul class="task-list">
+                    <li><input type="checkbox" checked disabled> <span style="text-decoration:line-through;color:#999;">学习 Markdown 基础语法</span></li>
+                    <li><input type="checkbox" checked disabled> <span style="text-decoration:line-through;color:#999;">掌握粗体和斜体</span></li>
+                    <li><input type="checkbox" disabled> 学习代码块</li>
+                    <li><input type="checkbox" disabled> 完成第一个公众号文章</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== Mermaid 图表 ====== -->
+    <div class="section" id="mermaid">
+        <h2><span class="icon">📈</span> 11. Mermaid 图表</h2>
+        <p>md2wx 支持 Mermaid 语法，可以渲染流程图、时序图、甘特图等。</p>
+
+        <div class="info-box warning">
+            ⚠️ <strong>提示：</strong>Mermaid 图表需要在编辑器中渲染后复制到公众号。在线编辑和预览 Mermaid 图表请访问：
+            <br>
+            <a href="https://mermaid.baimuxym.cn/" target="_blank" class="mermaid-link">🔗 打开 Mermaid 在线编辑器</a>
+        </div>
+
+        <h3>流程图示例</h3>
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">Mermaid</span>
+            </div>
+            <pre><code><span class="keyword">graph</span> TD
+    A[开始] --> B{是否已有 Markdown?}
+    B -->|是| C[粘贴到编辑器]
+    B -->|否| D[编写 Markdown]
+    D --> C
+    C --> E[选择主题]
+    E --> F[点击转换]
+    F --> G[复制到公众号]
+    G --> H[完成!]</code></pre>
+        </div>
+
+        <h3>时序图示例</h3>
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">Mermaid</span>
+            </div>
+            <pre><code><span class="keyword">sequenceDiagram</span>
+    participant U as 用户
+    participant E as 编辑器
+    participant M as Markdown引擎
+    participant W as 微信公众号
+
+    U->>E: 输入 Markdown
+    E->>M: 解析语法
+    M-->>E: 返回 HTML
+    E->>E: 应用主题样式
+    U->>E: 点击复制
+    E-->>U: 复制成功
+    U->>W: 粘贴到公众号
+    W-->>U: 文章发布成功</code></pre>
+        </div>
+
+        <div class="info-box info">
+            🔹 <strong>支持图表类型：</strong>流程图 (flowchart)、时序图 (sequence)、类图 (class)、状态图 (state)、甘特图 (gantt)、饼图 (pie) 等。
+        </div>
+    </div>
+
+    <!-- ====== KaTeX 数学公式 ====== -->
+    <div class="section" id="katex">
+        <h2><span class="icon">🧮</span> 12. KaTeX 数学公式</h2>
+        <p>使用 <code>$公式$</code> 行内公式，或 <code>$$公式$$</code> 块级公式。</p>
+
+        <h3>行内公式</h3>
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">KaTeX</span>
+            </div>
+            <pre><code>质能方程：$E = mc^2$
+
+二次方程解：$x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$</code></pre>
+        </div>
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content">
+                <p>质能方程：<span class="katex"><span class="katex-mathml" style="display:none;"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mi>m</mi><msup><mi>c</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">E = mc^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord mathnormal">m</span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span></p>
+                <p>二次方程解：<span class="katex"><span class="katex-mathml" style="display:none;"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>a</mi><mi>c</mi></mrow></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.3651em;vertical-align:-0.3558em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1774em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4914em;"><span style="top:-2.3458em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="mord mathnormal mtight">a</span></span></span></span><span style="top:-3.2914em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mbin mtight">−</span><span class="mord mathnormal mtight">b</span><span class="mbin mtight">±</span><span class="mord mtight"><span class="mord sqrt mtight"><span class="vlist-t mtight"><span class="vlist-r mtight"><span class="vlist" style="height:0.8767em;"><span style="top:-3.0982em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="msupsub mtight"><span class="vlist-t mtight"><span class="vlist-r mtight"><span class="vlist" style="height:0.7286em;"><span style="top:-2.8186em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">4</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight">c</span></span></span><span style="top:-2.8392em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord rule mtight" style="border-right-width:0.049em;"></span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></span></p>
+            </div>
+        </div>
+
+        <h3>块级公式</h3>
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">KaTeX</span>
+            </div>
+            <pre><code>$$
+\sum_{i=1}^{n} i = \frac{n(n+1)}{2}
+$$</code></pre>
+        </div>
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content" style="text-align:center;">
+                <div class="katex-display" style="margin:16px 0;">
+                    <span class="katex"><span class="katex-mathml" style="display:none;"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>i</mi><mo>=</mo><mfrac><mrow><mi>n</mi><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">\sum_{i=1}^{n} i = \frac{n(n+1)}{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.8554em;vertical-align:-1.3777em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4777em;"><span style="top:-1.7500em;"><span class="pstrut" style="height:2.8554em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.8177em;"><span class="pstrut" style="height:2.8554em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.0777em;"></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1774em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4914em;"><span style="top:-2.3458em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.2914em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight">n</span><span class="mbin mtight">+</span><span class="mord mtight">1</span><span class="mclose mtight">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+            </div>
+        </div>
+
+        <h3>常用 KaTeX 语法速查</h3>
+        <div class="preview-block">
+            <div class="preview-label">常用公式</div>
+            <div class="preview-content">
+                <table>
+                    <thead>
+                        <tr><th>语法</th><th>说明</th><th>效果</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>x^2</code></td><td>上标</td><td>x²</td></tr>
+                        <tr><td><code>x_1</code></td><td>下标</td><td>x₁</td></tr>
+                        <tr><td><code>\frac{a}{b}</code></td><td>分数</td><td>a/b</td></tr>
+                        <tr><td><code>\sqrt{x}</code></td><td>平方根</td><td>√x</td></tr>
+                        <tr><td><code>\sum</code></td><td>求和</td><td>∑</td></tr>
+                        <tr><td><code>\int</code></td><td>积分</td><td>∫</td></tr>
+                        <tr><td><code>\alpha, \beta</code></td><td>希腊字母</td><td>α, β</td></tr>
+                        <tr><td><code>\leq, \geq</code></td><td>不等号</td><td>≤, ≥</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== 综合示例 ====== -->
+    <div class="section">
+        <h2><span class="icon">🎯</span> 综合示例</h2>
+        <p>下面是一个综合使用多种语法的完整示例：</p>
+
+        <div class="code-block">
+            <div class="code-header">
+                <span class="code-dot red"></span><span class="code-dot yellow"></span><span class="code-dot green"></span>
+                <span class="code-lang">Markdown</span>
+            </div>
+            <pre><code><span class="heading"># 公司研究报告</span>
+
+<span class="heading">## 基本信息</span>
+
+| 项目 | 详情 |
+|------|------|
+| 公司名称 | 示例公司 |
+| 股票代码 | 600000.SH |
+
+<span class="heading">## 核心优势</span>
+
+**技术领先**：公司在核心技术领域拥有自主知识产权。
+
+<span class="keyword">&gt;</span> 这是一段引用内容。
+
+![公众号](https://rainyudianxx.baimuxym.cn/HelloCoder/home/wuli_HelloCoder.png)
+
+<span class="heading">## 财务数据</span>
+
+- 2023年营收：100亿元
+- 净利润：15亿元
+
+---
+
+*免责声明：本报告仅供参考。*</code></pre>
+        </div>
+
+        <div class="preview-block">
+            <div class="preview-label">预览效果</div>
+            <div class="preview-content">
+                <h1 style="font-size:22px;font-weight:bold;border-bottom:2px solid #333;padding-bottom:8px;">公司研究报告</h1>
+                <h2 style="font-size:19px;font-weight:bold;border-left:4px solid #333;padding-left:10px;">基本信息</h2>
+                <table>
+                    <thead><tr><th>项目</th><th>详情</th></tr></thead>
+                    <tbody>
+                        <tr><td>公司名称</td><td>示例公司</td></tr>
+                        <tr><td>股票代码</td><td>600000.SH</td></tr>
+                    </tbody>
+                </table>
+                <h2 style="font-size:19px;font-weight:bold;border-left:4px solid #333;padding-left:10px;">核心优势</h2>
+                <p><strong>技术领先</strong>：公司在核心技术领域拥有自主知识产权。</p>
+                <blockquote style="padding:12px 16px;background:#f9f9f9;border-left:4px solid #333;color:#666;">
+                    <p style="margin:0;">这是一段引用内容。</p>
+                </blockquote>
+                <p style="text-align:center;"><img src="https://rainyudianxx.baimuxym.cn/HelloCoder/home/wuli_HelloCoder.png" alt="公众号" style="max-width:300px;border-radius:8px;"></p>
+                <h2 style="font-size:19px;font-weight:bold;border-left:4px solid #333;padding-left:10px;">财务数据</h2>
+                <ul><li>2023年营收：100亿元</li><li>净利润：15亿元</li></ul>
+                <hr style="border:none;border-top:1px solid #e8e8e8;margin:20px 0;">
+                <p><em>免责声明：本报告仅供参考。</em></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div style="text-align:center;padding:32px 0;color:#999;font-size:13px;">
+        <p>📝 md2wx - Markdown 转微信公众号排版工具</p>
+        <p style="margin-top:8px;">
+            <a href="https://rainyudianxx.baimuxym.cn/" target="_blank" style="color:#999;">首页</a> ·
+            <a href="https://mermaid.baimuxym.cn/" target="_blank" style="color:#999;">Mermaid 编辑器</a> ·
+            <a href="https://learnjava.baimuxym.cn/" target="_blank" style="color:#999;">Java 学习笔记</a>
+        </p>
+    </div>
+
+</main>
+
+<script>
+// ====== Sidebar TOC Active State ======
+const sidebar = document.getElementById('sidebar');
+const tocLinks = document.querySelectorAll('.toc-list a');
+const sections = document.querySelectorAll('.section[id], h3[id]');
+
+// Click handler for TOC links
+tocLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+        // Close sidebar on mobile
+        if (window.innerWidth <= 1024) {
+            sidebar.classList.remove('open');
+        }
+    });
+});
+
+// Scroll spy
+function updateActiveToc() {
+    let current = '';
+    const scrollTop = window.scrollY + 120;
+
+    sections.forEach(section => {
+        const sectionTop = section.offsetTop;
+        if (scrollTop >= sectionTop) {
+            current = section.getAttribute('id');
+        }
+    });
+
+    tocLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + current) {
+            link.classList.add('active');
+        }
+    });
+}
+
+window.addEventListener('scroll', updateActiveToc, { passive: true });
+updateActiveToc();
+
+// ====== Mobile Sidebar Toggle ======
+function toggleSidebar() {
+    sidebar.classList.toggle('open');
+}
+
+// Close sidebar when clicking outside on mobile
+document.addEventListener('click', (e) => {
+    if (window.innerWidth <= 1024 && sidebar.classList.contains('open')) {
+        if (!sidebar.contains(e.target) && e.target.id !== 'sidebarToggle') {
+            sidebar.classList.remove('open');
+        }
+    }
+});
+
+// Close sidebar on escape key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        sidebar.classList.remove('open');
+    }
+});
+</script>
+
+</body>
+</html>

@@ -6,8 +6,9 @@
       </div>
       <div style="display:flex;align-items:center;gap:10px;">
         <span style="font-size:11px;">{{ wordCount }} 字</span>
-        <button class="btn btn-ghost" :disabled="isRendering" @click="exportHtml" style="padding:4px 14px;font-size:12px;">导出 HTML</button>
-        <button class="btn btn-primary" :disabled="isRendering || isCopying" @click="copyRichText" style="padding:4px 14px;font-size:12px;">{{ isCopying ? '复制中...' : '复制' }}</button>
+        <button class="btn btn-secondary btn-sm" @click="$emit('reset')">重置</button>
+        <button class="btn btn-secondary btn-sm" :disabled="isRendering" @click="exportHtml">导出 HTML</button>
+        <button class="btn btn-primary btn-sm" :disabled="isRendering || isCopying" @click="copyRichText">{{ isCopying ? '复制中...' : '复制' }}</button>
       </div>
     </div>
     <div class="preview-wrapper" ref="previewWrapper" tabindex="0" @mousedown="focusPreview" @keydown="handlePreviewKeydown">
@@ -26,7 +27,7 @@ const props = defineProps({
   config: { type: Object, required: true }
 })
 
-const emit = defineEmits(['toast'])
+const emit = defineEmits(['toast', 'reset'])
 
 const previewEl = ref(null)
 const previewWrapper = ref(null)

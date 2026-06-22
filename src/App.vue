@@ -1,6 +1,6 @@
 <template>
   <div class="app">
-    <Toolbar @reset="resetContent" @toggle-settings="settingsVisible = !settingsVisible" />
+    <Toolbar />
 
     <div class="main-container">
       <EditorPanel
@@ -14,10 +14,11 @@
         :markdown="markdown"
         :config="config"
         @toast="showToast"
+        @reset="resetContent"
       />
 
       <SettingsSidebar
-        :visible="settingsVisible"
+        v-model:visible="settingsVisible"
         :config="config"
         @update-config="onUpdateConfig"
       />
@@ -98,6 +99,6 @@ onMounted(() => {
     return await converter.downloadWechatHTML(md, opts)
   }
 
-  console.log('✅ HelloCoder API 已加载：window.getWechatHTML / window.downloadWechatHTML / window.convertToWechatHTML')
+  console.log('✅ md2wx API 已加载：window.getWechatHTML / window.downloadWechatHTML / window.convertToWechatHTML')
 })
 </script>

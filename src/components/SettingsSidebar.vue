@@ -1,25 +1,26 @@
 <template>
   <div class="settings-sidebar" :class="{ collapsed: !visible }">
-    <div class="settings-tabs">
-      <div
-        class="settings-tab"
-        :class="{ active: activeTab === 'style' }"
-        @click="activeTab = 'style'"
-      >样式</div>
-      <div
-        class="settings-tab"
-        :class="{ active: activeTab === 'code' }"
-        @click="activeTab = 'code'"
-      >代码</div>
-      <div
-        class="settings-tab"
-        :class="{ active: activeTab === 'image' }"
-        @click="activeTab = 'image'"
-      >图片</div>
-    </div>
+    <div class="settings-body" v-show="visible">
+      <div class="settings-tabs">
+        <div
+          class="settings-tab"
+          :class="{ active: activeTab === 'style' }"
+          @click="activeTab = 'style'"
+        >样式</div>
+        <div
+          class="settings-tab"
+          :class="{ active: activeTab === 'code' }"
+          @click="activeTab = 'code'"
+        >代码</div>
+        <div
+          class="settings-tab"
+          :class="{ active: activeTab === 'image' }"
+          @click="activeTab = 'image'"
+        >图片</div>
+      </div>
 
-    <!-- 样式 Tab -->
-    <div class="settings-content" v-show="activeTab === 'style'">
+      <!-- 样式 Tab -->
+      <div class="settings-content" v-show="activeTab === 'style'">
       <div class="settings-section">
         <div class="settings-title">主题色</div>
         <div class="color-btn-group">
@@ -236,7 +237,18 @@
           >100%</div>
         </div>
       </div>
+      </div>
     </div>
+
+    <button
+      type="button"
+      class="settings-toggle"
+      :title="visible ? '收起' : '展开'"
+      @click="toggleVisible"
+    >
+      <span class="settings-toggle-icon">{{ visible ? '›' : '‹' }}</span>
+      <span class="settings-toggle-text">{{ visible ? '收起' : '展开' }}</span>
+    </button>
   </div>
 </template>
 
@@ -248,7 +260,7 @@ const props = defineProps({
   config: { type: Object, required: true }
 })
 
-const emit = defineEmits(['update-config'])
+const emit = defineEmits(['update-config', 'update:visible'])
 
 const activeTab = ref('style')
 
@@ -273,6 +285,10 @@ const captionLabel = computed(() => {
 
 function updateConfig(key, value) {
   emit('update-config', key, value)
+}
+
+function toggleVisible() {
+  emit('update:visible', !props.visible)
 }
 
 function setTheme(color) {

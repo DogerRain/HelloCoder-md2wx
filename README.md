@@ -6,6 +6,8 @@
 
 md2wx 是一个基于 Vue 3 + Vite 的前端工具，能够将 Markdown 文本转换为微信公众号兼容的 HTML 格式，提供了丰富的样式配置和实时预览功能。
 
+在线使用：![https://md2wx.baimuxym.cn](https://md2wx.baimuxym.cn)
+
 ## 🏗️ 技术架构
 
 ```
