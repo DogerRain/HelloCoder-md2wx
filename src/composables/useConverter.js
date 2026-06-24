@@ -352,11 +352,13 @@ export function useConverter(config) {
         const ordered = listOrderedStack[listOrderedStack.length - 1]
         const idx = listCounters[listCounters.length - 1]
         listCounters[listCounters.length - 1] = idx + 1
+        // 微信不支持 <span display:inline>，序号直接作为文本前缀
+        let cleanText = text.replace(/^<p>([\s\S]*?)<\/p>$/, '$1').replace(/<p>([\s\S]*?)<\/p>/g, '$1')
 
         if (ordered) {
-          return `<section style="margin:6px 0;line-height:1.6;padding-left:16px;"><span style="display:inline-block;width:20px;font-weight:bold;color:${color};">${idx}.</span><span>${text}</span></section>\n`
+          return `<section style="margin:6px 0;line-height:1.6;padding-left:16px;"><strong style="color:${color};">${idx}.</strong> ${cleanText}</section>\n`
         }
-        return `<section style="margin:6px 0;line-height:1.6;padding-left:16px;"><span style="display:inline-block;width:16px;color:${color};">•</span><span>${text}</span></section>\n`
+        return `<section style="margin:6px 0;line-height:1.6;padding-left:16px;">• ${cleanText}</section>\n`
       },
 
       image(href, title, text) {
