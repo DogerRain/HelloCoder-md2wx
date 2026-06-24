@@ -442,7 +442,18 @@ export function useConverter(config) {
       }
     })
 
+    // marked v12 bug: CJK characters cause inline bold/italic in list items to be dropped
+    // Workaround: replace **...** with placeholders before parse, restore after
+    const boldPlaceholders = []
+    markdown = markdown.replace(/\*\*(.+?)\*\*/g, (m, p1) => {
+      boldPlaceholders.push('<strong>' + p1 + '</strong>')
+      return 'XBOLD' + (boldPlaceholders.length - 1) + 'BOLDX'
+    })
+
     let html = marked.parse(markdown)
+
+    // Restore bold placeholders
+    html = html.replace(/XBOLD(\d+)BOLDX/g, (m, p1) => boldPlaceholders[parseInt(p1)])
     html = `<section style="max-width:100%;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:${config.lineHeight};color:#333;font-size:${config.fontSize}px;">\n${html}\n</section>`
     return html
   }
